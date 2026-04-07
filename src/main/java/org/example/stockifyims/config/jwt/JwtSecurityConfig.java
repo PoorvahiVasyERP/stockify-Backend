@@ -40,11 +40,39 @@ public class JwtSecurityConfig {
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers("/ws/**").permitAll()
                         .requestMatchers("/api/comments/**").permitAll()
-                        .requestMatchers("/auth/**", "/login", "/register", "/js/**", "/css/**", "/static/**")
-                        .permitAll()
-                        .requestMatchers("/", "/product/**", "/purchase/**", "/sales/**", "/dashboard/**", "/report/**", "/warehouse/**")
-                        .permitAll()
-                        .requestMatchers("/WEB-INF/view/**").permitAll()
+                        // Public auth routes (login only — register is admin-only)
+                        .requestMatchers("/auth/login", "/auth/forgot-password", "/auth/test").permitAll()
+                        // Static & view resources
+                        .requestMatchers("/js/**", "/css/**", "/static/**", "/WEB-INF/view/**").permitAll()
+
+                        // Public JSP pages + read-only product/report endpoints (JSP clients don't send JWT)
+                        .requestMatchers(HttpMethod.GET,
+                                "/",
+                                "/login",
+                                "/product",
+                                "/product/",
+                                "/product/all",
+                                "/product/id/**",
+                                "/product/download",
+                                "/product/barcode/**",
+                                "/report/barcode/**"
+                        ).permitAll()
+
+                        // ADMIN-only: product mutations, warehouse, register
+                        .requestMatchers(HttpMethod.POST, "/product/save").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/product/delete/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/product/upload").hasRole("ADMIN")
+                        .requestMatchers("/warehouse/**").hasRole("ADMIN")
+                        .requestMatchers("/auth/register").hasRole("ADMIN")
+
+                        // Both roles: create purchases/sales, other reports, dashboard
+                        .requestMatchers("/purchase/**").authenticated()
+                        .requestMatchers("/sales/**").authenticated()
+                        .requestMatchers("/dashboard/**").authenticated()
+                        .requestMatchers("/report/**").hasRole("ADMIN")
+                        .requestMatchers("/api/notifications/**").authenticated()
+                        .requestMatchers("/comment/**", "/comments/**").authenticated()
+
                         .anyRequest().authenticated())
                 .exceptionHandling(ex -> ex
                         .authenticationEntryPoint((request, response, authException) -> {

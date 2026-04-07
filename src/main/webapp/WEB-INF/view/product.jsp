@@ -29,6 +29,7 @@
     <!-- 6. Form Validation (JS)  -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/formvalidation/0.6.2-dev/js/formValidation.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/formvalidation/0.6.2-dev/js/framework/bootstrap.min.js"></script>
+    <script src="/js/apiService.js"></script>
 
 </head>
 <style>
@@ -420,6 +421,9 @@
                             + '<button class="btn btn-sm btn-warning me-1" onclick="editProduct(' + row.productId + ')">'
                             + '    <i class="fa fa-pencil"></i>'
                             + '</button> '
+                            + '<button class="btn btn-sm btn-info me-1" onclick="downloadBarcode(' + row.productId + ')">'
+                            + '    <i class="fa fa-barcode"></i>'
+                            + '</button> '
                             + '<button class="btn btn-sm btn-danger me-1" onclick="deleteProduct(' + row.productId + ')"">'
                             + '    <i class="fa fa-trash"></i>'
                             + '</button>';
@@ -699,6 +703,25 @@
             .catch(err => {
                 console.error(err);
                 Swal.fire('Error', 'Upload failed', 'error');
+            });
+    }
+
+    /* Download Product Barcode PDF */
+    function downloadBarcode(productId) {
+        window.ApiService.downloadProductBarcode(productId)
+            .then(blob => {
+                const url = window.URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = 'barcode_' + productId + '.pdf';
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+                window.URL.revokeObjectURL(url);
+            })
+            .catch(error => {
+                console.error('Error downloading barcode:', error);
+                Swal.fire('Error', 'Failed to download barcode', 'error');
             });
     }
 </script>

@@ -86,6 +86,16 @@ public class ExcelServiceImpl implements ExcelService {
                     continue;
                 }
 
+                if (price < 0) {
+                    errors.add("Row " + (i + 1) + ": Price cannot be negative.");
+                    continue;
+                }
+
+                if (quantity < 0) {
+                    errors.add("Row " + (i + 1) + ": Stock cannot be negative.");
+                    continue;
+                }
+
                 String normalizedName = name.toLowerCase(Locale.ROOT);
 
                 ProductVo product = stagedByName.get(normalizedName);

@@ -47,4 +47,20 @@ public class ReportServiceImpl implements ReportService {
 
         return JasperExportManager.exportReportToPdf(jasperPrint);
     }
+
+    @Override
+    public byte[] generateBarCodePdf(long id) throws Exception {
+        InputStream reportstream = getClass().getResourceAsStream("/reports/Barcode.jrxml");
+        if (reportstream == null) {
+            throw new RuntimeException("File Not Found");
+        }
+        JasperReport jasperReport = JasperCompileManager.compileReport(reportstream);
+        Map<String, Object> params = new HashMap<>();
+        // Barcode.jrxml uses SQL query with $P{product_id}
+        params.put("product_id", (int) id);
+
+        JasperPrint print = JasperFillManager.fillReport(jasperReport, params, dataSource.getConnection());
+
+        return JasperExportManager.exportReportToPdf(print);
+    }
 }

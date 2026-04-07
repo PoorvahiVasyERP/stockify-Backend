@@ -41,7 +41,7 @@ public class AuthController {
             UserVo user = userRepository.findByUsername(request.getUsername())
                     .orElseThrow(() -> new RuntimeException("User not found"));
 
-            String token = jwtUtil.generateToken(request.getUsername());
+            String token = jwtUtil.generateToken(request.getUsername(), user.getRole());
             Map<String, String> response = new HashMap<>();
             response.put("token", token);
             response.put("username", user.getUsername());

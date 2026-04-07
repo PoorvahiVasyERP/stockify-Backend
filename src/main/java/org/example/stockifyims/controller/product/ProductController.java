@@ -6,10 +6,11 @@ import org.example.stockifyims.entity.ProductVo;
 import org.example.stockifyims.repository.product.ProductRepository;
 import org.example.stockifyims.service.excel.ExcelService;
 import org.example.stockifyims.service.product.ProductService;
+import org.example.stockifyims.service.report.ReportService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
@@ -35,6 +36,9 @@ public class ProductController {
     @Autowired
     private ExcelService excelService;
 
+    @Autowired
+    private ReportService reportService;
+
 
 //    @GetMapping("")
 //    @ResponseBody
@@ -43,9 +47,8 @@ public class ProductController {
 //    }
 
     @GetMapping("")
-    @ResponseBody
     public ModelAndView productpage() {
-        ModelAndView mv = new ModelAndView("/product");
+        ModelAndView mv = new ModelAndView("product");
         mv.addObject("products", productService.getAllProducts());
         return mv;
     }
@@ -104,6 +107,16 @@ public class ProductController {
                 .body(in.readAllBytes());
     }
 
+    @GetMapping("/barcode/{id}")
+    @ResponseBody
+    public ResponseEntity<byte[]> downloadProductBarcode(@PathVariable long id) throws Exception {
+        byte[] pdf = reportService.generateBarCodePdf(id);
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=barcode_" + id + ".pdf")
+                .contentType(MediaType.APPLICATION_PDF)
+                .body(pdf);
+    }
+
     @ResponseBody
     @PostMapping("/upload")
     public Map<String, Object> uploadExcel(@RequestParam("file") MultipartFile file) {
@@ -120,5 +133,4 @@ public class ProductController {
             return Map.of("status", false, "data", List.of("Unexpected error: " + e.getMessage()));
         }
     }
-
 }

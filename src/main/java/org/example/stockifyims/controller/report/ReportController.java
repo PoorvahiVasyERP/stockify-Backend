@@ -1,5 +1,6 @@
 package org.example.stockifyims.controller.report;
 
+import org.example.stockifyims.repository.product.ProductRepository;
 import org.example.stockifyims.service.report.ReportService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
@@ -15,6 +16,8 @@ public class ReportController {
 
     @Autowired
     private ReportService reportService;
+    @Autowired
+    private ProductRepository productRepository;
 
     @GetMapping("/sales/{id}")
     public ResponseEntity<byte[]> generateSalesReport(@PathVariable long id) throws Exception {
@@ -30,6 +33,17 @@ public class ReportController {
         return ResponseEntity.ok()
                 .header("Content-Disposition", "inline; filename=purchase_Report.pdf")
                 .contentType(MediaType.APPLICATION_PDF).body(pdfpurchase);
+    }
+
+
+    @GetMapping("/barcode/{id}")
+    public ResponseEntity<byte[]> generateReport(@PathVariable long id) throws Exception {
+        byte[] pdf = reportService.generateBarCodePdf(id);
+
+        return ResponseEntity.ok()
+                .header("Content-Disposition", "attachment; filename=barcode.pdf")
+                .contentType(MediaType.APPLICATION_PDF)
+                .body(pdf);
     }
 
 }

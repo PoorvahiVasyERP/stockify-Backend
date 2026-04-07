@@ -44,6 +44,18 @@ public class ProductServiceImpl implements ProductService {
             );
         }
 
+        if (dto.getProductPrice() < 0) {
+            return ResponseEntity.ok(
+                    new ApiResponse(false, 400, "Product price cannot be negative.", null)
+            );
+        }
+
+        if (dto.getQuantity() < 0) {
+            return ResponseEntity.ok(
+                    new ApiResponse(false, 400, "Product stock cannot be negative.", null)
+            );
+        }
+
         ProductVo product;
         String message;
 
